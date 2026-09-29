@@ -251,6 +251,9 @@ public class ConsoleUI extends GenericUI {
 				else if(s.equals("addto") || s.equals("a2")) {
 					s = sc.nextLine().strip();
 					while(s.equals("")) s = sc.nextLine().strip();
+					if(s.length() >= 3 && s.substring(0, 3).equals("new")) {
+						
+					}
 					Playlist playlist = findPlaylist(s, sc);
 					DataPlaylistEntry dpe = null;
 					if(audio.getCurrentSession() != null)

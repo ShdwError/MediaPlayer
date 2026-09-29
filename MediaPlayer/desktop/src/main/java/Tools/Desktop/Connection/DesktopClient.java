@@ -48,9 +48,9 @@ public class DesktopClient extends Endpoint implements Connactable {
 			status = ClientStatus.CONNECTING;
 			webSocketClient.connect(new Session.Listener() {
 				@Override
-				public void onWebSocketOpen(Session session) {
+				public void onWebSocketOpen(Session newSession) {
 					status = ClientStatus.CONNECTED;
-					setSession(session);
+					session = newSession;
 					threadSystem.multiThread(() -> {
 						onOpen();
 					});
@@ -81,9 +81,6 @@ public class DesktopClient extends Endpoint implements Connactable {
 		catch(Exception e) {
 			onClose(-1, e.getMessage());
 		}
-	}
-	private void setSession(Session session) {
-		this.session = session;
 	}
 	@Override
 	public void close() {

@@ -90,8 +90,13 @@ public class Playlist extends DataAdapter {
 			playlist.set(i, entry);
 		}
 	}
+	protected void setUnrestricted(int i, DataPlaylistEntry entry) {
+		uniqueEntrySet.add(entry.id.get());
+		playlist.set(i, entry);
+	}
 	public void set(List<DataPlaylistEntry> playlist) {
 		this.playlist.clear();
+		this.uniqueEntrySet.clear();
 		this.add(playlist);
 	}
 	public DataPlaylistEntry get(int i) {

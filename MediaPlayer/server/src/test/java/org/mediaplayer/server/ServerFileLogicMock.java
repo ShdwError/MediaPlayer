@@ -12,6 +12,7 @@ public class ServerFileLogicMock extends ServerFileLogic {
 
 	public ServerFileLogicMock() throws IOException {
 		super(Path.of(""));
+		audio = new AudioMock();
 	}
 
 	@Override

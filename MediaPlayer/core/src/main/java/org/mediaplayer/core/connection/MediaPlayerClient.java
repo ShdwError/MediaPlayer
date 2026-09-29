@@ -26,6 +26,7 @@ import org.mediaplayer.core.connection.messages.Request;
 import org.mediaplayer.core.connection.messages.RequestType;
 import org.mediaplayer.core.connection.messages.Sync;
 import org.mediaplayer.core.connection.messages.actions.PlaylistAction;
+import org.mediaplayer.core.connection.messages.actions.RenameItemAction;
 import org.mediaplayer.core.connection.messages.actions.SessionAction;
 import org.mediaplayer.core.connection.messages.requests.SyncFromRequest;
 
@@ -91,6 +92,11 @@ public class MediaPlayerClient implements ClientConnectionManager {
 		clientData.version.set(change.getVersion());
 	}
 	public void applySync(Sync sync) {
+		if(sync.isEmpty()) {
+			System.out.println("Set Version: " + sync.getVersion());
+			clientData.version.set(sync.getVersion());
+			return;
+		}
 		//TODO Events
 		if(sync.isFullSync()) {
 			fileLogic.soundtracks.clear();
@@ -169,6 +175,12 @@ public class MediaPlayerClient implements ClientConnectionManager {
 		SessionAction action = new SessionAction(LocalDateTime.now(), sessionDTO);
 		writeAction("createSession", action);
 		return session;
+	}
+	public void renameSoundtrack(TrackEntry entry, Path newPath) {
+		if(!fileLogic.renameSoundtrack(entry, newPath)) return;
+		
+		RenameItemAction action = new RenameItemAction(LocalDateTime.now(), entry.id, newPath.toString());
+		writeAction("renameSoundtrack", action);
 	}
 	
 	private void writeAction(String actionType, GenericAction action) {

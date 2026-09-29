@@ -247,7 +247,7 @@ public abstract class GenericFileLogic {
 			
 			session.dataSystem.save();
 			sData.dataSystem.save();
-			
+
 			return session;
 		}
 	}
@@ -279,7 +279,7 @@ public abstract class GenericFileLogic {
 				
 				fTree.rename(oldPath, newPath);
 				GenericFileManager newTrackManager = fTree.rename(UtilFunctions.getSoundtrackInfoPath(oldPath), UtilFunctions.getSoundtrackInfoPath(newPath));
-				
+				System.out.println(entry.dataSystem);
 				entry.dataSystem.changeFileManager(newTrackManager);
 				stDataSystem.save();
 				

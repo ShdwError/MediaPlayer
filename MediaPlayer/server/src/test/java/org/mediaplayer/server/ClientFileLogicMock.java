@@ -11,6 +11,7 @@ public class ClientFileLogicMock extends DesktopFileLogic {
 
 	public ClientFileLogicMock() throws IOException {
 		super(Path.of(""));
+		audio = new AudioMock();
 	}
 	@Override
 	public GenericFileTree createFileTree() throws IOException {

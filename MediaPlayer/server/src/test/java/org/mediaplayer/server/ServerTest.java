@@ -8,6 +8,7 @@ import org.mediaplayer.core.Generics.GenericUI;
 import org.mediaplayer.core.connection.MediaPlayerClient;
 import org.mediaplayer.desktop.DesktopFileLogic;
 
+import Tools.Core.Files.DataSystem;
 import Tools.Core.Files.FileManager;
 import Tools.Core.Files.GenericFileManager;
 import Tools.Core.Files.Data.DataTypes.DataInt;
@@ -106,8 +107,8 @@ public class ServerTest {
 	public void createSoundtracks() {
 		for(int i = 0; i < 100; i++) {
 			UUID id = UUID.randomUUID();
-			clientFileLogic.soundtracks.put(id.toString(), new TrackEntry(Path.of("Soundtracks", "entry" + i + ".mp3"), new DataString(), new DataInt(), id.toString()));
-			serverFileLogic.soundtracks.put(id.toString(), new TrackEntry(Path.of("Soundtracks", "entry" + i + ".mp3"), new DataString(), new DataInt(), id.toString()));
+			clientFileLogic.soundtracks.put(id.toString(), createRandomEntry("entry" + i + ".mp3", id));
+			serverFileLogic.soundtracks.put(id.toString(), createRandomEntry("entry" + i + ".mp3", id));
 		}
 	}
 	
@@ -130,7 +131,7 @@ public class ServerTest {
 	public void fullSyncRequestWithChangesTest() throws ExecutionException, InterruptedException {
 		Map<String, TrackEntry> serverMap = serverFileLogic.soundtracks;
 		
-		TrackEntry randomEntry = createRandomEntry("change");
+		TrackEntry randomEntry = createRandomEntry("change", UUID.randomUUID());
 		serverMap.put(randomEntry.id, randomEntry);
 		
 		Map<String, TrackEntry> beforeMap = new HashMap<>(clientFileLogic.soundtracks);
@@ -259,13 +260,27 @@ public class ServerTest {
 		assertEquals(clientMap.get(playlist.id), client2Map.get(playlist.id));
 	}
 	
+	@Test
+	public void renameSoundtrackTest() throws ExecutionException, InterruptedException {
+		Map<String, TrackEntry> serverMap = serverFileLogic.soundtracks;
+		Map<String, TrackEntry> clientMap = clientFileLogic.soundtracks;
+		assertEquals(serverMap, clientMap);
+		
+		TrackEntry randomEntry = clientMap.values().iterator().next();
+		client.renameSoundtrack(randomEntry, Path.of("Soundtracks", "renamed"));
+		assertEquals(randomEntry.getName(), "renamed");
+		assertEquals(serverMap, clientMap);
+		assertEquals(randomEntry.path, serverMap.get(randomEntry.id).path);
+	}
 	
 	
 	
 	
-	private TrackEntry createRandomEntry(String name)  {
-		UUID id = UUID.randomUUID();
-		return new TrackEntry(Path.of("Soundtracks", name + ".mp3"), new DataString(), new DataInt(), id.toString());
+	
+	private TrackEntry createRandomEntry(String name, UUID id)  {
+		TrackEntry ret = new TrackEntry(Path.of("Soundtracks", name + ".mp3"), new DataString(), new DataInt(), id.toString());
+		ret.dataSystem = new DataSystem<TrackEntry>(new FileManagerMock(), () -> new TrackEntry(Path.of(""), ""));
+		return ret;
 	}
 	private List<String> createFirstPlaylist(int length) {
 		List<String> ret = new ArrayList<>();
