@@ -468,7 +468,13 @@ public abstract class GenericFileLogic {
 		synchronized(dataLock) {
 			if(playlistId == null || fromId == null) return false;
 			Playlist playlist = playlists.get(playlistId);
-			if(playlist == null) return false;
+			if(playlist == null) {
+				Session session = sessions.get(playlistId);
+				if(session == null)
+					return false;
+
+				playlist = session;
+			}
 			
 			DataPlaylistEntry dpe = playlist.get(fromId);
 			playlist.remove(dpe);

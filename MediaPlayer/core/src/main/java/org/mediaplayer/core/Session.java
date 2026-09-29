@@ -473,8 +473,8 @@ public class Session extends Playlist {
 	
 	public void swap(int i, int j) {
 		DataPlaylistEntry temp = get(i);
-		set(i, get(j));
-		set(j, temp);
+		setUnrestricted(i, get(j));
+		setUnrestricted(j, temp);
 	}
 
 }

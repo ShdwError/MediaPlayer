@@ -12,12 +12,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import Tools.Files.AndroidFileTree;
-import Tools.Files.Data.DataTypes.DataString;
-import Tools.Files.Data.Exceptions.DataTypeException;
-import Tools.Files.GenericFileManager;
-import Tools.Files.GenericFileTree;
-import Tools.Files.Util;
+import Tools.Android.Files.AndroidFileTree;
+import Tools.Core.Files.Data.DataTypes.DataString;
+import Tools.Core.Files.Data.Exceptions.DataTypeException;
+import Tools.Core.Files.GenericFileTree;
 
 public class AndroidFileLogic extends GenericFileLogic {
     private Context context;
@@ -37,7 +35,7 @@ public class AndroidFileLogic extends GenericFileLogic {
     }
 
     @Override
-    public void correctPathData(Map<String, DataString> map) {
+    public void correctPathData(Map<DataString, DataString> map) {
         map.forEach((id, data) -> {
             data.setData(data.get().replace("\\", "/"));
         });

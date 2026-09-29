@@ -1,4 +1,4 @@
-package Tools.Files;
+package Tools.Android.Files;
 
 
 import android.content.Context;
@@ -7,6 +7,8 @@ import java.io.*;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+
+import Tools.Core.Files.GenericFileManager;
 
 public class AndroidFileManager extends GenericFileManager {
 

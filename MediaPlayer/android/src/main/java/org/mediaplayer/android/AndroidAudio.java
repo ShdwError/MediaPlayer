@@ -5,16 +5,13 @@ import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.util.Log;
 
-import org.mediaplayer.core.DataTypes.DataPlaylistEntry;
 import org.mediaplayer.core.Generics.GenericAudio;
 import org.mediaplayer.core.Generics.GenericFileLogic;
-import org.mediaplayer.core.Session;
 import org.mediaplayer.core.TrackEntry;
 
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.time.LocalDateTime;
 import java.util.Locale;
 
 public class AndroidAudio extends GenericAudio {
@@ -30,11 +27,11 @@ public class AndroidAudio extends GenericAudio {
 
         this.path = path;
         this.context = context;
-        this.volume = 1;
+        this.volume = 0.1f;
         this.running = false;
 
-        AudioManager am = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
-        am.setStreamVolume(AudioManager.STREAM_MUSIC, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC), 0);
+        //AudioManager am = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+        //am.setStreamVolume(AudioManager.STREAM_MUSIC, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC), 0);
 
 
         this.mediaPlayer = new MediaPlayer();
@@ -68,9 +65,25 @@ public class AndroidAudio extends GenericAudio {
             //TODO: Error Message
             throw new RuntimeException(e);
         }
-        //mediaPlayer.setVolume(volume, volume);
 
-        mediaPlayer.setOnPreparedListener(MediaPlayer::start);
+        mediaPlayer.setOnPreparedListener(mp -> {
+            mp.setVolume(volume, volume);
+            mp.start();
+
+            Log.d("AndroidAudio",
+                    "Started: " + entry.getName() +
+                            " | isPlaying=" + mp.isPlaying() +
+                            " | duration=" + mp.getDuration());
+
+            running = true;
+        });
+        mediaPlayer.setOnErrorListener((mp, what, extra) -> {
+            Log.e("AndroidAudio",
+                    "MediaPlayer error: what=" + what + ", extra=" + extra);
+
+            running = false;
+            return true;
+        });
         mediaPlayer.prepareAsync();
     }
     @Override
@@ -91,6 +104,7 @@ public class AndroidAudio extends GenericAudio {
     }
     @Override
     public void closePlayer() {
+        Log.println(Log.ASSERT, "Test", "Player Closed");
         if(mediaPlayer == null) return;
 
         mediaPlayer.release();
@@ -123,6 +137,12 @@ public class AndroidAudio extends GenericAudio {
             this.running = false;
         }
     }
+
+    @Override
+    public boolean isPaused() {
+        return !running;
+    }
+
     public boolean switchRunning() {
         if(isRunning()) pause();
         else play();

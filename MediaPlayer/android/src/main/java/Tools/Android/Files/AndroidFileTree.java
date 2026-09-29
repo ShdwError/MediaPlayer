@@ -1,4 +1,4 @@
-package Tools.Files;
+package Tools.Android.Files;
 
 import android.content.Context;
 import android.util.Log;
@@ -10,6 +10,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import Tools.Core.Files.GenericFileManager;
+import Tools.Core.Files.GenericFileTree;
+import Tools.Core.Files.Util;
 
 public class AndroidFileTree extends GenericFileTree {
     private final File root;

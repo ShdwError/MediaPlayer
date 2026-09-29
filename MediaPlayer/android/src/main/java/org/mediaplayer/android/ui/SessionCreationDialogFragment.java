@@ -25,6 +25,7 @@ public class SessionCreationDialogFragment extends CreationDialogFragment {
     public SessionCreationDialogFragment(List<CreationSearchItem> items,
                                          OnSessionCreationClick listener) {
         super(items, null, null, new ArrayList<>());
+        this.listener = listener;
     }
     public SessionCreationDialogFragment(List<CreationSearchItem> items,
                                           OnSessionCreationClick listener, String nameDefault,
