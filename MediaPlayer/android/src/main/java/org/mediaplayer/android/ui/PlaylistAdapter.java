@@ -6,6 +6,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -30,9 +31,10 @@ public class PlaylistAdapter extends RecyclerView.Adapter<PlaylistAdapter.ViewHo
     private int currentlyRunning;
 
     private OnEntryClick listener;
+    private OnEntryOptions onEntryOptions;
 
     public PlaylistAdapter(Playlist playlist, AndroidFileLogic fileLogic, AndroidAudio audio,
-                           OnEntryClick listener) {
+                           OnEntryClick listener, OnEntryOptions onEntryOptions) {
         this.playlist = playlist;
         this.fileLogic = fileLogic;
         this.audio = audio;
@@ -40,6 +42,7 @@ public class PlaylistAdapter extends RecyclerView.Adapter<PlaylistAdapter.ViewHo
         this.currentlyRunning = -1;
 
         this.listener = listener;
+        this.onEntryOptions = onEntryOptions;
     }
 
     @NonNull
@@ -87,13 +90,17 @@ public class PlaylistAdapter extends RecyclerView.Adapter<PlaylistAdapter.ViewHo
         });
 
         holder.menu.setOnClickListener(v -> {
-            // TODO PopupMenu
+            onEntryOptions.showEntryOptions(dpe);
         });
     }
 
     @Override
     public int getItemCount() {
         return playlist.size();
+    }
+
+    public Playlist getPlaylist() {
+        return playlist;
     }
 
     public void onSoundtrackEnd(TrackEntry entry) {
@@ -142,7 +149,7 @@ public class PlaylistAdapter extends RecyclerView.Adapter<PlaylistAdapter.ViewHo
     public class ViewHolder extends RecyclerView.ViewHolder {
         TextView number, name, length;
         ImageView play;
-        TextView menu;
+        LinearLayout menu;
 
         public ViewHolder(View view) {
             super(view);

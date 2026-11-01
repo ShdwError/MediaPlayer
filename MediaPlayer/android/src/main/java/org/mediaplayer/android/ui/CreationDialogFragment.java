@@ -43,7 +43,7 @@ public abstract class CreationDialogFragment extends DialogFragment {
     public void onStart() {
         super.onStart();
 
-        if (getDialog() != null) {
+        if(getDialog() != null) {
             int width = (int) (getResources().getDisplayMetrics().widthPixels * 0.9);
             int height = (int) (getResources().getDisplayMetrics().heightPixels * 0.8);
 

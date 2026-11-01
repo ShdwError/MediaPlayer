@@ -169,6 +169,7 @@ public abstract class GenericFileLogic {
 						TrackEntry entry = soundtracks.get(playlist.getId(i));
 						if(entry != null) entry.inPlaylists.add(id);
 					}
+					playlist.createUniqueSet();
 					playlist.reorganize();
 					playlists.put(id, playlist);
 				}
@@ -189,6 +190,7 @@ public abstract class GenericFileLogic {
 				}
 				Session session = ds.getOrCreate();
 				if(session != null) {
+					session.createUniqueSet();
 					session.reorganize();
 					sessions.put(id, session);
 				}

@@ -156,15 +156,18 @@ public class Playlist extends DataAdapter {
 		uniquePlaylistSet.remove(id);
 		return subplaylists.remove(new DataString(id));
 	}
+
+	public boolean contains(String id) {
+		return uniqueEntrySet.contains(id);
+	}
+
 	public int size() {
 		return playlist.size();
 	}
 	
-	public void create(List<DataPlaylistEntry> playlist) {
-		this.playlist = playlist;
+	public void createUniqueSet() {
 		for(DataPlaylistEntry dpe: playlist) {
-			if(!uniqueEntrySet.contains(dpe.id.get()))
-				uniqueEntrySet.add(dpe.id.get());
+            uniqueEntrySet.add(dpe.id.get());
 		}
 	}
 	

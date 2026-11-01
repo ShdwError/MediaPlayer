@@ -12,7 +12,10 @@ import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.mediaplayer.android.ui.AddToDialogFragment;
+import org.mediaplayer.android.ui.AddToItem;
 import org.mediaplayer.android.ui.CreationSearchItem;
+import org.mediaplayer.android.ui.OnEntryOptions;
 import org.mediaplayer.android.ui.PlaylistAdapter;
 import org.mediaplayer.android.ui.PlaylistCreationDialogFragment;
 import org.mediaplayer.android.ui.PlaylistMoveCallback;
@@ -21,6 +24,7 @@ import org.mediaplayer.android.ui.SidebarAdapter;
 import org.mediaplayer.android.ui.SidebarItem;
 import org.mediaplayer.android.ui.SoundtracksAdapter;
 import org.mediaplayer.android.ui.SubplaylistsAdapter;
+import org.mediaplayer.core.DataPlaylistEntry;
 import org.mediaplayer.core.Playlist;
 import org.mediaplayer.core.Session;
 import org.mediaplayer.core.TrackEntry;
@@ -30,10 +34,12 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
+import Tools.Core.Files.Data.DataTypes.DataString;
+
 public class AndroidUI implements
         PlaylistCreationDialogFragment.OnPlaylistCreationClick,
         SessionCreationDialogFragment.OnSessionCreationClick,
-        SidebarAdapter.OnClick {
+        SidebarAdapter.OnClick, OnEntryOptions {
     private AndroidFileLogic fileLogic;
     private AndroidAudio audio;
     private AppCompatActivity app;
@@ -118,6 +124,7 @@ public class AndroidUI implements
         recycler.setAdapter(adapter);
 
         //clean up
+        playlistAdapter = null;
         sessionRecycler = null;
     }
     public void showPlaylist(String id) {
@@ -157,7 +164,7 @@ public class AndroidUI implements
 
         playlistAdapter = new PlaylistAdapter(playlist, fileLogic, audio, (entry, pos) ->  {
             audio.playSingleSoundtrack(entry);
-        });
+        }, this);
         ItemTouchHelper.Callback callback = new PlaylistMoveCallback(playlistAdapter);
         ItemTouchHelper touchHelper = new ItemTouchHelper(callback);
         touchHelper.attachToRecyclerView(entries);
@@ -211,14 +218,19 @@ public class AndroidUI implements
                 audio.playSession(session);
             audio.moveToSessionPos(pos);
             playlistAdapter.notifyItemChanged(pos);
-        });
+        }, this);
         ItemTouchHelper.Callback callback = new PlaylistMoveCallback(playlistAdapter);
         ItemTouchHelper touchHelper = new ItemTouchHelper(callback);
         touchHelper.attachToRecyclerView(sessionRecycler);
 
         sessionRecycler.setAdapter(playlistAdapter);
         play.setOnClickListener(v -> {
-            audio.playSession(session);
+            if(audio.getCurrentSession() == session && !audio.isRunning()) {
+                audio.play();
+                playlistAdapter.notifyItemChanged(session.pos.get());
+            }
+            else
+                audio.playSession(session);
         });
         shuffle.setOnClickListener(v -> {
             if(audio.isRunning() && audio.getCurrentTrack().id.equals(session.getCurrent().id.get()))
@@ -279,6 +291,49 @@ public class AndroidUI implements
             items.add(new CreationSearchItem("s", trackEntry.getName(),
                     audio.formatTime(trackEntry.length.get()), trackEntry.id));
         }
+    }
+    @Override
+    public void showEntryOptions(DataPlaylistEntry dpe) {
+        //TODO: Full Menu
+        Log.println(Log.ASSERT, "Test", "Options Clicked");
+        addToPlaylistPopup(dpe);
+    }
+
+    public void addToPlaylistPopup(DataPlaylistEntry dpe) {
+        TrackEntry entry = fileLogic.soundtracks.get(dpe.id.get());
+        if(entry == null)
+            return;
+        List<AddToItem> checked = new ArrayList<>();
+        List<AddToItem> unchecked = new ArrayList<>();
+        for(Playlist playlist: fileLogic.playlistsSortedByName()) {
+            AddToItem item = new AddToItem(playlist.getName(), playlist.id);
+            if(playlist.contains(entry.id)) {
+                item.checked = true;
+                checked.add(item);
+            }
+            else {
+                unchecked.add(item);
+            }
+        }
+        checked.addAll(unchecked);
+        AddToDialogFragment dialog = new AddToDialogFragment(checked, entry.getName(), (item) -> {
+            Playlist playlist = fileLogic.playlists.get(item.id);
+            if(playlist == null) {
+                //Error
+                return;
+            }
+            if(item.checked) {
+                playlist.add(dpe);
+            }
+            else {
+                playlist.remove(dpe);
+            }
+            if(playlistAdapter != null &&
+                    playlist.id.equals(playlistAdapter.getPlaylist().id)) {
+                playlistAdapter.notifyDataSetChanged();
+            }
+        });
+        dialog.show(app.getSupportFragmentManager(), "Add " + entry.getName() + " to");
     }
 
     public void onSoundtrackEnd(TrackEntry entry) {
