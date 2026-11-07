@@ -202,16 +202,6 @@ public class AndroidUI implements
         size.setText("Size: " + session.size());
         length.setText("Playlength: " + audio.formatTime(fileLogic.playlistLength(session)));
 
-        play.setOnClickListener(v -> {
-            audio.playSession(session);
-        });
-        delete.setOnClickListener(v -> {
-            fileLogic.deleteSession(session);
-            playlistAdapter = null;
-            frame.removeAllViews();
-            sidebarAdapter.delete(sessions, id);
-        });
-
         //Entries
         this.sessionRecycler = view.findViewById(R.id.session_tracks);
         sessionRecycler.setLayoutManager(new LinearLayoutManager(app.getApplicationContext()));
@@ -227,9 +217,25 @@ public class AndroidUI implements
         touchHelper.attachToRecyclerView(sessionRecycler);
 
         sessionRecycler.setAdapter(playlistAdapter);
+        play.setOnClickListener(v -> {
+            audio.playSession(session);
+        });
+        shuffle.setOnClickListener(v -> {
+            if(audio.isRunning() && audio.getCurrentTrack().id.equals(session.getCurrent().id.get()))
+                session.shuffle(true);
+            else
+                session.shuffle(false);
+            playlistAdapter.notifyDataSetChanged();
+        });
+        delete.setOnClickListener(v -> {
+            fileLogic.deleteSession(session);
+            playlistAdapter = null;
+            frame.removeAllViews();
+            sidebarAdapter.delete(sessions, id);
+        });
 
         if(audio.getCurrentSession() == session) {
-
+            onSessionTrack(audio.getCurrentTrack());
         }
     }
 

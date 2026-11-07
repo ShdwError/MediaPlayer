@@ -41,9 +41,9 @@ public abstract class GenericAudio implements AudioController {
 		}
 	}
 	public void playNextTrack() {
-		currentSession.lastOpened.set(LocalDateTime.now());
-
 		if(!hasPlayer() || currentSession == null) return;
+
+		currentSession.lastOpened.set(LocalDateTime.now());
 
 		// TODO: Loop Amount
 		DataPlaylistEntry dpe = currentSession.getNext();

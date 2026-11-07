@@ -17,12 +17,7 @@ import Tools.Core.Files.DataSystem;
 import Tools.Core.Files.GenericFileManager;
 import Tools.Core.Files.GenericFileTree;
 import Tools.Core.Files.Util;
-import Tools.Core.Files.Data.DataContainer;
-import Tools.Core.Files.Data.DataTypes.DataArray;
-import Tools.Core.Files.Data.DataTypes.DataBoolean;
-import Tools.Core.Files.Data.DataTypes.DataDate;
 import Tools.Core.Files.Data.DataTypes.DataInt;
-import Tools.Core.Files.Data.DataTypes.DataMap;
 import Tools.Core.Files.Data.DataTypes.DataString;
 import Tools.Core.Files.Data.Exceptions.DataTypeException;
 import Tools.Core.Util.NaturalOrderComparator;
@@ -468,7 +463,13 @@ public abstract class GenericFileLogic {
 		synchronized(dataLock) {
 			if(playlistId == null || fromId == null) return false;
 			Playlist playlist = playlists.get(playlistId);
-			if(playlist == null) return false;
+			if(playlist == null) {
+				Session session = sessions.get(playlistId);
+				if(session == null)
+					return false;
+
+				playlist = session;
+			}
 			
 			DataPlaylistEntry dpe = playlist.get(fromId);
 			playlist.remove(dpe);
