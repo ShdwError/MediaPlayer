@@ -24,11 +24,12 @@ public class Sync extends GenericMessage {
 	public Sync() {
 		setup(new HashMap<>(), new HashMap<>(), new HashMap<>(), new DataInt(), new DataBoolean());
 	}
-	public Sync(boolean fullSync) {
-		setup(new HashMap<>(), new HashMap<>(), new HashMap<>(), new DataInt(), new DataBoolean(fullSync));
-	}
 	public Sync(int version) {
 		setup(new HashMap<>(), new HashMap<>(), new HashMap<>(), new DataInt(version), new DataBoolean());
+		created = true;
+	}
+	public Sync(int version, boolean fullSync) {
+		setup(new HashMap<>(), new HashMap<>(), new HashMap<>(), new DataInt(version), new DataBoolean(fullSync));
 		created = true;
 	}
 	public Sync(Map<DataString, TrackEntryDTO> soundtracks, Map<DataString, PlaylistDTO> playlists,Map<DataString, SessionDTO> sessions, DataInt version, DataBoolean fullSync) {

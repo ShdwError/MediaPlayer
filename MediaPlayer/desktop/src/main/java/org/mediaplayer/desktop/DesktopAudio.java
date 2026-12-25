@@ -132,7 +132,7 @@ public class DesktopAudio extends GenericAudio {
 
 	@Override
 	public void onPlayTrack(TrackEntry entry) {
-		System.out.println("Play Track " + currentSession.pos.get());
+		System.out.println("Play Track " + currentSession.getPos());
 
 		ui.printPlaylistPreview();
 	}

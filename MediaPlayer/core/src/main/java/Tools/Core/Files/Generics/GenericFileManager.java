@@ -1,4 +1,4 @@
-package Tools.Core.Files;
+package Tools.Core.Files.Generics;
 
 import java.io.IOException;
 import java.nio.file.Path;

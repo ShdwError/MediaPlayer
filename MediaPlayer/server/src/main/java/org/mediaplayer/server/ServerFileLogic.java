@@ -7,9 +7,9 @@ import java.util.Map;
 import org.mediaplayer.core.Generics.GenericFileLogic;
 
 import Tools.Core.Files.FileTree;
-import Tools.Core.Files.GenericFileTree;
 import Tools.Core.Files.Data.DataTypes.DataString;
 import Tools.Core.Files.Data.Exceptions.DataTypeException;
+import Tools.Core.Files.Generics.GenericFileTree;
 
 public class ServerFileLogic extends GenericFileLogic {
 	private MediaPlayerServer server;
@@ -26,7 +26,7 @@ public class ServerFileLogic extends GenericFileLogic {
 
 	@Override
 	public GenericFileTree createFileTree() throws IOException {
-		return new FileTree(path);
+		return new FileTree(basePath);
 	}
 
 }

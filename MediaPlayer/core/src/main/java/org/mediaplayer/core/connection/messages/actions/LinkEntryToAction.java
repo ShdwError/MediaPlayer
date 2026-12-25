@@ -20,8 +20,8 @@ public class LinkEntryToAction extends GenericAction {
 		
 		createData(date, playlistId, entryId, linkToId);
 	}
-	public LinkEntryToAction(LocalDateTime dateTime, String playlistId, DataString entryId, String linkToId) {
-		this(new DataDate(dateTime), new DataString(playlistId), entryId, new DataString(linkToId));
+	public LinkEntryToAction(LocalDateTime dateTime, String playlistId, DataString entryId, DataString linkToId) {
+		this(new DataDate(dateTime), new DataString(playlistId), entryId, linkToId);
 	}
 	public LinkEntryToAction(DataDate date, DataString playlistId, DataString entryId, DataString linkToId) {
 		this.date = date;

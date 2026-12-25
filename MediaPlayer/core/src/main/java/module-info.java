@@ -12,6 +12,7 @@ module org.mediaplayer.core {
     exports Tools.Core.Files.Data;
     exports Tools.Core.Files.Data.DataTypes;
     exports Tools.Core.Files.Data.Exceptions;
+    exports Tools.Core.Files.Generics;
     exports Tools.Core.Connection;
     exports Tools.Core.Util;
 }

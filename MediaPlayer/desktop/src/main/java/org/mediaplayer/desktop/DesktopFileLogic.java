@@ -3,9 +3,9 @@ package org.mediaplayer.desktop;
 import org.mediaplayer.core.Generics.GenericFileLogic;
 
 import Tools.Core.Files.FileTree;
-import Tools.Core.Files.GenericFileTree;
 import Tools.Core.Files.Data.DataTypes.DataString;
 import Tools.Core.Files.Data.Exceptions.DataTypeException;
+import Tools.Core.Files.Generics.GenericFileTree;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -26,6 +26,6 @@ public class DesktopFileLogic extends GenericFileLogic {
 
 	@Override
 	public GenericFileTree createFileTree() throws IOException {
-		return new FileTree(path);
+		return new FileTree(basePath);
 	}
 }

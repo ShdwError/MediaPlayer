@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import Tools.Core.Files.FileManager;
-import Tools.Core.Files.GenericFileManager;
+import Tools.Core.Files.Generics.GenericFileManager;
 
 public class FileManagerMock extends GenericFileManager {
 	@Override

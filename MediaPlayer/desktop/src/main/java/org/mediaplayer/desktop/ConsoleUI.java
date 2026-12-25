@@ -44,7 +44,7 @@ public class ConsoleUI extends GenericUI {
 			String s = "";
 			DataString currentSession = fileLogic.getCurrentSessionData();
 			if(currentSession.created) {
-				Session session = fileLogic.sessions.get(currentSession.get());
+				Session session = fileLogic.getSession(currentSession.get());
 				if(session != null)  {
 					System.out.println("Continue in " + session.getName() + "?");
 					s = sc.next();
@@ -69,7 +69,7 @@ public class ConsoleUI extends GenericUI {
 						continue;
 					}
 					for(String plstring: audio.getCurrentTrack().inPlaylists) {
-						Playlist playlist = fileLogic.playlists.get(plstring);
+						Playlist playlist = fileLogic.getPlaylist(plstring);
 						if(playlist != null) System.out.println(playlist.getName());
 					}
 				}
@@ -85,12 +85,12 @@ public class ConsoleUI extends GenericUI {
 				}
 				else if(s.equals("stlist")) {
 					printSoundtracks(false);
-					System.out.println("Trackcount: " + fileLogic.soundtracks.size());
+					System.out.println("Trackcount: " + fileLogic.getSoundtracks().size());
 				}
 				else if(s.equals("playst")) {
 					printSoundtracks(true);
 					s = sc.next();
-					TrackEntry entry = fileLogic.soundtracks.get(s);
+					TrackEntry entry = fileLogic.getSoundtrack(s);
 					audio.stopSession();
 					if(entry == null) System.out.println("Cannot find " + s);
 					else Platform.runLater(() -> {
@@ -145,7 +145,7 @@ public class ConsoleUI extends GenericUI {
 						if(type.equals("session") || type.equals("ses")) {
 							printSessions();
 							String id = sc.next();
-							Session session = fileLogic.sessions.get(id);
+							Session session = fileLogic.getSession(id);
 							if(session == null) continue;
 							s = sc.nextLine().strip();
 							while(s.equals("")) s = sc.nextLine().strip();
@@ -188,7 +188,7 @@ public class ConsoleUI extends GenericUI {
 							System.out.println("Are you sure?");
 							s = sc.next();
 							if(s.equals("yes")) {
-								Collection<Session> values = fileLogic.sessions.values();
+								Collection<Session> values = fileLogic.getSessions().getAllEntries();
 								Session[] toDelete = values.toArray(new Session[values.size()]);
 								for(Session session: toDelete) {
 									fileLogic.deleteSession(session);
@@ -199,7 +199,7 @@ public class ConsoleUI extends GenericUI {
 					else if(s.equals("session") || s.equals("ses")) {
 						printSessions();
 						s = sc.next();
-						Session session = fileLogic.sessions.get(s);
+						Session session = fileLogic.getSession(s);
 						if(session != null) {
 							System.out.println("Session deleted");
 							fileLogic.deleteSession(session);
@@ -209,7 +209,7 @@ public class ConsoleUI extends GenericUI {
 					else if(s.equals("playlist") || s.equals("pl")) {
 						printPlaylists(true);
 						s = sc.next();
-						Playlist playlist = fileLogic.playlists.get(s);
+						Playlist playlist = fileLogic.getPlaylist(s);
 						if(playlist != null) {
 							System.out.println("Playlist deleted");
 							fileLogic.deletePlaylist(playlist);
@@ -219,7 +219,7 @@ public class ConsoleUI extends GenericUI {
 					else if(s.equals("soundtrack") || s.equals("st")) {
 						printSoundtracks(true);
 						s = sc.next();
-						TrackEntry entry = fileLogic.soundtracks.get(s);
+						TrackEntry entry = fileLogic.getSoundtrack(s);
 						if(entry != null) {
 							System.out.println();
 							fileLogic.deleteSoundtrack(entry);
@@ -278,7 +278,7 @@ public class ConsoleUI extends GenericUI {
 				}
 				else if(s.equals("linkto")) {
 					s = sc.next();
-					int pos = audio.getCurrentSession().pos.get();
+					int pos = audio.getCurrentSession().getPos();
 					Integer pos2 = null;
 					Session session = audio.getCurrentSession();
 					
@@ -297,8 +297,8 @@ public class ConsoleUI extends GenericUI {
 						System.out.println("Same number");
 					}
 					else {
-						TrackEntry entry2 = fileLogic.soundtracks.get(session.getId(pos2));
-						if(fileLogic.linkEntryTo(session, session.get(pos), entry2.id))
+						TrackEntry entry2 = fileLogic.getSoundtrack(session.getId(pos2));
+						if(fileLogic.linkEntryTo(session.get(pos), entry2.id))
 							System.out.println(audio.getCurrentTrack().getName() + " is now always next to " + entry2.getName());
 						session.reorganize(true, session.getCurrent());
 					}
@@ -389,7 +389,7 @@ public class ConsoleUI extends GenericUI {
 										continue;
 									}
 									for(DataPlaylistEntry dpe: removedTracks) {
-										TrackEntry entry = fileLogic.soundtracks.get(dpe.id.get());
+										TrackEntry entry = fileLogic.getSoundtrack(dpe.id.get());
 										if(entry != null) {
 											if(remove) {
 												if(fileLogic.removeSoundtrackFrom(entry, playlist))
@@ -404,7 +404,7 @@ public class ConsoleUI extends GenericUI {
 								}
 								else {
 									for(DataPlaylistEntry dpe: removedTracks) {
-										TrackEntry entry = fileLogic.soundtracks.get(dpe.id.get());
+										TrackEntry entry = fileLogic.getSoundtrack(dpe.id.get());
 										if(fileLogic.removeSoundtrackFrom(entry, playlist))
 											System.out.println(entry.getName() + " removed from " + playlist.getName());
 									}
@@ -430,7 +430,7 @@ public class ConsoleUI extends GenericUI {
 								List<DataString> subplaylists = playlist.getSubPlaylists();
 								for(int i = 0; i < subplaylists.size(); i++) {
 									String id = subplaylists.get(i).get();
-									Playlist pl = fileLogic.playlists.get(id);
+									Playlist pl = fileLogic.getPlaylist(id);
 									if(pl != null) {
 										System.out.println(i + ":" + pl.getName());
 									}
@@ -457,7 +457,7 @@ public class ConsoleUI extends GenericUI {
 										System.out.println("Out of Bounds");
 									}
 									else {
-										TrackEntry entry = fileLogic.soundtracks.get(playlist.getId(pos));
+										TrackEntry entry = fileLogic.getSoundtrack(playlist.getId(pos));
 										if(entry != null) {
 											System.out.println("Modify Entry " + entry.getName());
 											System.out.println("- setnext *number*");
@@ -476,8 +476,8 @@ public class ConsoleUI extends GenericUI {
 												}
 												else {
 													if(s.equals("setnext")) {
-														TrackEntry entry2 = fileLogic.soundtracks.get(playlist.getId(pos2));
-														if(fileLogic.linkEntryTo(playlist, playlist.get(pos), entry.id))
+														TrackEntry entry2 = fileLogic.getSoundtrack(playlist.getId(pos2));
+														if(fileLogic.linkEntryTo(playlist.get(pos), entry.id))
 															System.out.println(entry.getName() + " is now always next to " + entry2.getName());
 														playlist.reorganize();
 													}
@@ -519,7 +519,7 @@ public class ConsoleUI extends GenericUI {
 								playlist = findPlaylist(s, sc);
 							}
 							else {
-								playlist = fileLogic.playlists.get(s);
+								playlist = fileLogic.getPlaylist(s);
 							}
 							if(playlist != null) {
 								if(!ownName) {
@@ -554,7 +554,7 @@ public class ConsoleUI extends GenericUI {
 					System.out.println("Sessions");
 					printSessions();
 					s = sc.next();
-					Session session = fileLogic.sessions.get(s);
+					Session session = fileLogic.getSession(s);
 					if(session != null)
 						audio.playSession(session);
 					else System.out.println("Session not found");
@@ -606,7 +606,7 @@ public class ConsoleUI extends GenericUI {
 						if(s.equals("add")) {
 							List<String> trids = readStringsTill(sc, ";");
 							for(String id: trids) {
-								TrackEntry entry = fileLogic.soundtracks.get(id);
+								TrackEntry entry = fileLogic.getSoundtrack(id);
 								if(entry == null) System.out.println("Cannot find " + id);
 								else if(uniqueTracks.contains(id)) System.out.println(id + " is already in Playlist");
 								else {
@@ -655,7 +655,7 @@ public class ConsoleUI extends GenericUI {
 							printPlaylists(true);
 							List<String> plids = readStringsTill(sc, ";");
 							for(String id: plids) {
-								Playlist playlist = fileLogic.playlists.get(id);
+								Playlist playlist = fileLogic.getPlaylist(id);
 								if(playlist == null) System.out.println("Cannot find " + id);
 								else if(uniqueSubLists.contains(id)) System.out.println(id + " is already in Sub-Playlists");
 								else {
@@ -767,18 +767,18 @@ public class ConsoleUI extends GenericUI {
 				System.out.println("ID: " + id);
 			if(!playlist.description.get().equals(""))
 				System.out.println("Description: " + playlist.description);
-			System.out.println("Length: " + playlist.getAll(fileLogic.playlists, false).size());
+			System.out.println("Length: " + playlist.getAll(fileLogic.getPlaylists(), false).size());
 			//System.out.println("Runtime: ?");
 		};
 	}
 	public void printSessions() {
-		fileLogic.sessions.forEach((id, session) -> {
+		fileLogic.getSessions().forEach((id, session) -> {
 			System.out.println("Name: " + session.getName());
 			System.out.println("ID: " + id);
 		});
 	}
 	public void printPlaylistPreview() {
-		int current = audio.getCurrentSession().pos.get();
+		int current = audio.getCurrentSession().getPos();
 		int size = audio.getCurrentSession().size();
 		
 		int first = current-2 < 0 ? 0 : current-2;
@@ -788,7 +788,7 @@ public class ConsoleUI extends GenericUI {
 		for(int i = first; i < last; i++) {
 			DataPlaylistEntry dpe = audio.getCurrentSession().get(i);
 			String id = dpe.id.get();
-			TrackEntry entry = fileLogic.soundtracks.get(id);
+			TrackEntry entry = fileLogic.getSoundtrack(id);
 			if(entry == null) continue;
 			
 			if(i == current)
@@ -800,14 +800,14 @@ public class ConsoleUI extends GenericUI {
 	}
 	public void printPlaylist(Playlist playlist) {
 		int current = -1;
-		if(playlist == audio.getCurrentSession()) current = audio.getCurrentSession().pos.get();
+		if(playlist == audio.getCurrentSession()) current = audio.getCurrentSession().getPos();
 		
-		List<DataPlaylistEntry> list = playlist.getAll(fileLogic.playlists, false);
+		List<DataPlaylistEntry> list = playlist.getAll(fileLogic.getPlaylists(), false);
 		int size = list.size();
 		for(int i = 0; i < size; i++) {
 			DataPlaylistEntry dpe = list.get(i);
 			String id = dpe.id.get();
-			TrackEntry entry = fileLogic.soundtracks.get(id);
+			TrackEntry entry = fileLogic.getSoundtrack(id);
 			if(entry == null) continue;
 			
 			if(i == current)
@@ -821,13 +821,13 @@ public class ConsoleUI extends GenericUI {
 	//Find functions
 	public Playlist findPlaylist(String s, Scanner sc) {
 		List<Playlist> potentual = new ArrayList<>();
-		Playlist playlist = fileLogic.playlists.get(s);
+		Playlist playlist = fileLogic.getPlaylist(s);
 		
 		if(playlist != null) {
 			return playlist;
 		}
 		
-		fileLogic.playlists.values().forEach((pl) -> {
+		fileLogic.getPlaylists().forEach((id, pl) -> {
 			if(pl.getName().toLowerCase().contains(s.toLowerCase().replace("/", "\\"))) potentual.add(pl);
 		});	
 		
@@ -859,13 +859,13 @@ public class ConsoleUI extends GenericUI {
 	}
 	public TrackEntry findSoundtrack(String s, Scanner sc) {
 		List<TrackEntry> potentual = new ArrayList<>();
-		TrackEntry entry = fileLogic.soundtracks.get(s);
+		TrackEntry entry = fileLogic.getSoundtrack(s);
 		
 		if(entry != null) {
 			return entry;
 		}
 		
-		fileLogic.soundtracks.values().forEach((st) -> {
+		fileLogic.getSoundtracks().forEach((id, st) -> {
 			if(st.getName().toLowerCase().contains(s.toLowerCase().replace("/", "\\"))) potentual.add(st);
 		});	
 		

@@ -7,6 +7,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import Tools.Core.Files.Generics.GenericFileManager;
+import Tools.Core.Files.Generics.GenericFileTree;
+
 public class FileTree extends GenericFileTree {
 
     private final Path root;
@@ -84,15 +87,17 @@ public class FileTree extends GenericFileTree {
     public GenericFileManager get(Path relativePath) {
         return files.get(relativePath);
     }
-    public GenericFileManager getOrCreate(Path relativePath)  {
-    	return getOrCreateManager(root.resolve(relativePath));
+    public GenericFileManager getOrCreate(Path relativePath) throws IOException  {
+    	if(files.containsKey(relativePath)) return files.get(relativePath);
+    	return createFile(relativePath);
     }
     
     public List<GenericFileManager> getAll(Path relativePath) throws IOException {
     	return Files.walk(root.resolve(relativePath)).
-    			filter(Files::isRegularFile).map(this::getOrCreateManager).toList();
+    			filter(Files::isRegularFile).map(this::getOrCreateManagerNoThrow).toList();
     }
-    private GenericFileManager getOrCreateManager(Path absPath){
+    //Just for getAll
+    private GenericFileManager getOrCreateManagerNoThrow(Path absPath){
     	Path relativePath = root.relativize(absPath);
     	if(files.containsKey(relativePath)) return files.get(relativePath);
     	try {

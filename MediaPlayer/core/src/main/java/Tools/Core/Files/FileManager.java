@@ -6,6 +6,8 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.List;
 
+import Tools.Core.Files.Generics.GenericFileManager;
+
 public class FileManager extends GenericFileManager {
 
     private final Path path;

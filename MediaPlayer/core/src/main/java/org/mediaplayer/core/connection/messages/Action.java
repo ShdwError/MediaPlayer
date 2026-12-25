@@ -23,11 +23,12 @@ public class Action extends DataTypedClass<GenericAction> {
 		addType("deleteSoundtrack", DeleteItemAction::new);
 		addType("deletePlaylist", DeleteItemAction::new);
 		addType("deleteSession", DeleteItemAction::new);
-		addType("addSoundtrackTo", AddSoundtrackToAction::new);
+		addType("addSoundtrackToPlaylist", AddSoundtrackToAction::new);
+		addType("addSoundtrackToSession", AddSoundtrackToAction::new);
 		addType("removeSoundtrackFrom", RemoveSoundtrackFromAction::new);
 		addType("linkEntryTo", LinkEntryToAction::new);
-		addType("addSubplaylist", ModifySubplaylistAction::new);
-		addType("removeSubplaylist", ModifySubplaylistAction::new);
+		addType("addSubplaylist", AddSubplaylistToAction::new);
+		addType("removeSubplaylist", RemoveSubplaylistFromAction::new);
 		addType("setSession", SessionAction::new);
 		addType("moveEntryTo", MoveEntryToAction::new);
 		addType("playEntry", PlayEntryAction::new);

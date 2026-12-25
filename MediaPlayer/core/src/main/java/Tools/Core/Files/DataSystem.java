@@ -12,86 +12,69 @@ import Tools.Core.Files.Data.DataContainer;
 import Tools.Core.Files.Data.DataType;
 import Tools.Core.Files.Data.DataTypes.DataString;
 import Tools.Core.Files.Data.Exceptions.DataTypeException;
+import Tools.Core.Files.Generics.GenericDataSystem;
+import Tools.Core.Files.Generics.GenericFileManager;
 
-public class DataSystem<D extends DataAdapter> {
+public class DataSystem<D extends DataAdapter> implements GenericDataSystem<D> {
 	private GenericFileManager fileManager;
-	public Map<String, DataContainer<D>> dataContainers;
-	public Supplier<D> adapter;
-	public DataSystem(GenericFileManager fileManager, Supplier<D> adapter) {
+	private DataContainer<D> dataContainer;
+	private Supplier<D> supplier;
+	public DataSystem(GenericFileManager fileManager, Supplier<D> supplier) {
 		this.fileManager = fileManager;
-		dataContainers = new HashMap<>();
 		
-		this.adapter = adapter;
+		this.supplier = supplier;
 	}
+	@Override
 	public void read() throws IOException, DataTypeException {
 		List<String> lines = fileManager.read();
-		dataContainers.clear();
-		DataContainer<D> container = new DataContainer<>(adapter.get());
-		container.adapter.dataSystem = this;
-		String id = "";
-		boolean hasData = false;
+		dataContainer = new DataContainer<>(supplier.get());
+		dataContainer.adapter.dataSystem = this;
 		for(String s: lines) {
-			if(s.equals("/")) {
-				dataContainers.put(id, container);
-				container = new DataContainer<>(adapter.get());
-				container.adapter.dataSystem = this;
-				hasData = false;
-				id = "";
-			}
-			else {
-				String[] split = Util.split(s);
-				String sign = split[0];
-				String data = split[1];
-				if(sign.equals("Id")) id = data;
-				container.setData(sign, data);
-				hasData = true;
-			}
-		}
-		if(hasData) {
-			dataContainers.put(id, container);
-			container.adapter.dataSystem = this;
+			String[] split = Util.split(s);
+			String sign = split[0];
+			String data = split[1];
+			dataContainer.setData(sign, data);
 		}
 	}
+	@Override
 	public void save() throws IOException {
+		if(dataContainer == null)
+			return;
 		List<String> lines = new ArrayList<>();
-		dataContainers.forEach((name, account) -> {
-			account.data.forEach((sign, data) -> {
-				lines.add(sign + ":" + data.getData());
-			});
-			lines.add("/");
+		dataContainer.data.forEach((sign, data) -> {
+			lines.add(sign + ":" + data.getData());
 		});
-		//Remove last "/"
-		if(!lines.isEmpty())
-			lines.remove(lines.size()-1);
 		fileManager.write(lines);
 	}
-	public D getOrCreate(String id) {
-		if(dataContainers.containsKey(id)) return get(id);
-		return createNewDataContainer(id);
-	}
+	
 	public D getOrCreate() {
-		return getOrCreate("");
+		if(dataContainer != null)
+			return dataContainer.adapter;
+		return createNewDataContainer();
 	}
-	public D get(String id) {
-		return dataContainers.get(id).adapter;
+	public D get() {
+		if(dataContainer == null) 
+			return null;
+		return dataContainer.adapter;
 	}
-	public D createNewDataContainer(String id) {
-		if(dataContainers.containsKey(id)) return null;
-		DataContainer<D> container = new DataContainer<>(adapter.get());
-		if(container.data.containsKey("Id")) {
-            try {
-                container.setData("Id", id);
-            } catch (DataTypeException ignored) {}
-        }
-		dataContainers.put(id, container);
-		container.adapter.dataSystem = this;
-		return container.adapter;
+	public D createNewDataContainer() {
+		if(dataContainer != null) return null;
+		dataContainer = new DataContainer<>(supplier.get());
+		
+		dataContainer.adapter.dataSystem = this;
+		return dataContainer.adapter;
 	}
+	public D addDataContainer(D adapterInstance) {
+		dataContainer = new DataContainer<>(adapterInstance);
+		adapterInstance.dataSystem = this;
+		return adapterInstance;
+	}
+	@Override
 	public void changeFileManager(GenericFileManager fileManager) {
 		this.fileManager = fileManager;
 	}
+	@Override
 	public GenericFileManager getFileManager() {
 		return fileManager;
 	}
-
 }

@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import org.mediaplayer.Tools.Connection.WebServer;
+import org.mediaplayer.core.Playlist;
 import org.mediaplayer.core.Session;
 import org.mediaplayer.core.connection.ActionManager;
 import org.mediaplayer.core.connection.ActionResult;
@@ -17,16 +18,16 @@ import org.mediaplayer.core.connection.messages.RequestType;
 import org.mediaplayer.core.connection.messages.Sync;
 import org.mediaplayer.core.connection.messages.requests.SyncFromRequest;
 
-import Tools.Core.Files.DataSystem;
+import Tools.Core.Files.DataMultiSystem;
 import Tools.Core.Files.FileManager;
-import Tools.Core.Files.GenericFileManager;
 import Tools.Core.Files.Data.Exceptions.DataTypeException;
+import Tools.Core.Files.Generics.GenericFileManager;
 import Tools.Core.Util.Threadsystem;
 
 public class MediaPlayerServer extends WebServer {
 	private ServerFileLogic fileLogic;
 	
-	private DataSystem<ServerData> dataSystem;
+	private DataMultiSystem<ServerData> dataSystem;
 	private ServerData serverData;
 	private ActionManager actionManager;
 	
@@ -36,7 +37,7 @@ public class MediaPlayerServer extends WebServer {
 	public MediaPlayerServer(String host, int port, String name, GenericFileManager fileManager, Threadsystem threadsystem) throws IOException, DataTypeException {
 		super(host, port, name, threadsystem);
 		
-		this.dataSystem = new DataSystem<>(fileManager, ServerData::new);
+		this.dataSystem = new DataMultiSystem<>(fileManager, ServerData::new);
 		dataSystem.read();
 		serverData = dataSystem.getOrCreate();
 	}
@@ -67,6 +68,7 @@ public class MediaPlayerServer extends WebServer {
 	}
 	public void runChange(Change change, ServerSideConnection connection) {
 		Set<String> sessionsToSync = new HashSet<>();
+		Set<String> playlistsToSync = new HashSet<>();
 		Change broadcastChange = new Change();
 		
 		for(Action actionData: change.getActions()) {
@@ -74,25 +76,30 @@ public class MediaPlayerServer extends WebServer {
 				//Error --> Message?
 				continue;
 			}
-			ActionResult result = actionManager.runAction(actionData, sessionsToSync);
+			ActionResult result = actionManager.runAction(actionData, playlistsToSync, sessionsToSync);
 			if(result == ActionResult.APPLIED) {
 				serverData.addAction(actionData);
 				broadcastChange.addAction(actionData);
 				System.out.println("Applied");
 			}
+			else
+				System.out.println("Not Applied");
 		}
 		Sync sync = new Sync(serverData.currentVersion());
 		for(String id: sessionsToSync) {
-			Session session = fileLogic.sessions.get(id);
+			Session session = fileLogic.getSession(id);
 			if(session != null) {
 				sync.addSession(session);
 			}
 		}
-		if(!sync.isEmpty()) {
-			Message message = new Message("sync", sync);
-			connection.write(message.getData());
+		for(String id: playlistsToSync) {
+			Playlist playlist = fileLogic.getPlaylist(id);
+			if(playlist != null) {
+				sync.addPlaylist(playlist);
+			}
 		}
-		connection.instruct(new Message("sync", new Sync(serverData.currentVersion())).getData());
+		Message message = new Message("sync", sync);
+		connection.instruct(message.getData());
 		
 		broadcastChange.setVersion(serverData.currentVersion());
 		broadcastInstruction(new Message("change", broadcastChange).getData(), connection);
@@ -129,14 +136,14 @@ public class MediaPlayerServer extends WebServer {
 		return null;
 	}
 	public Sync fullSync() {
-		Sync sync = new Sync(true);
-		fileLogic.soundtracks.forEach((id, entry) -> {
+		Sync sync = new Sync(serverData.currentVersion(), true);
+		fileLogic.getSoundtracks().forEach((id, entry) -> {
 			sync.addTrackEntry(entry);
 		});
-		fileLogic.playlists.forEach((id, playlist) -> {
+		fileLogic.getPlaylists().forEach((id, playlist) -> {
 			sync.addPlaylist(playlist);
 		});
-		fileLogic.sessions.forEach((id, session) -> {
+		fileLogic.getSessions().forEach((id, session) -> {
 			sync.addSession(session);
 		});
 		return sync;

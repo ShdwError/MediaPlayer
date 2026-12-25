@@ -6,8 +6,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import Tools.Core.Files.GenericFileManager;
-import Tools.Core.Files.GenericFileTree;
+import Tools.Core.Files.Generics.GenericFileManager;
+import Tools.Core.Files.Generics.GenericFileTree;
 
 public class FileTreeMock extends GenericFileTree {
 

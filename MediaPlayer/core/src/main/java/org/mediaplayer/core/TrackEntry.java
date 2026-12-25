@@ -42,7 +42,11 @@ public class TrackEntry extends DataAdapter {
 	@Override
 	public boolean equals(Object obj) {
 		if(obj instanceof TrackEntry entry) {
-			return entry.path.equals(this.path);
+			return this.description.equals(entry.description) &&
+					this.length.equals(entry.length) &&
+					this.path.equals(entry.path) &&
+					this.id.equals(entry.id) &&
+					this.inPlaylists.equals(entry.inPlaylists);
 		}
 		if(obj instanceof DataPlaylistEntry dpe) {
 			return this.id.equals(dpe.id.get());

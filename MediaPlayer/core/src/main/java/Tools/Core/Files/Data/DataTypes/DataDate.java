@@ -8,7 +8,6 @@ import Tools.Core.Files.Data.*;
 public class DataDate extends DataType {
 	private LocalDateTime data;
 	public DataDate() {
-		super();
 		this.data = LocalDateTime.now();
 	}
 	public DataDate(LocalDateTime data) {

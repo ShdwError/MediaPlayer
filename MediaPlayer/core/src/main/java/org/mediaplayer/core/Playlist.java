@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import Tools.Core.Files.DataTree;
 import Tools.Core.Files.Util;
 import Tools.Core.Files.Data.DataAdapter;
 import Tools.Core.Files.Data.DataType;
@@ -20,8 +21,8 @@ public class Playlist extends DataAdapter {
 	private DataBoolean shuffle; //IDK what dis does
 	private List<DataPlaylistEntry> playlist;
 	private List<DataString> subplaylists;
-	public Set<String> uniqueEntrySet;
-	public Set<String> uniquePlaylistSet;
+	private Set<String> uniqueEntrySet;
+	private Set<String> uniquePlaylistSet;
 	
 	public Playlist(Path path, String id) {
 		this.path = path;
@@ -114,7 +115,7 @@ public class Playlist extends DataAdapter {
 	public String getId(int i) {
 		return playlist.get(i).id.get();
 	}
-	public List<DataPlaylistEntry> getAll(Map<String, Playlist> playlists, boolean getCopy) {
+	public List<DataPlaylistEntry> getAll(DataTree<Playlist> playlists, boolean getCopy) {
 		List<DataPlaylistEntry> ret = new ArrayList<>(playlist);
 		Set<String> newUniqueSet = new HashSet<>(uniqueEntrySet);
 		for(DataString ds: subplaylists) {
@@ -135,6 +136,13 @@ public class Playlist extends DataAdapter {
 	
 	public List<DataString> getSubPlaylists() {
 		return subplaylists;
+	}
+	public void setSubplaylists(List<String> ids) {
+		this.subplaylists.clear();
+		this.uniquePlaylistSet.clear();
+		for(String id: ids) {
+			addSubplaylist(id);
+		}
 	}
 	public void addSubplaylist(String id) {
 		if(!uniquePlaylistSet.contains(id)) {

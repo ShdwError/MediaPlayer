@@ -10,13 +10,20 @@ import Tools.Desktop.Connection.DesktopClient;
 public class ClientMock extends DesktopClient {
 	ServerSideConnection serverSideConnection;
 	OnSend onSend;
+	boolean isOnline;
 	public ClientMock(Threadsystem threadSystem, ClientConnectionManager connectionManager) throws Exception {
 		super("", 0, "", threadSystem, connectionManager);
 	}
 	public void setServer(ServerSideConnection serverSideConnection, OnSend onSend) {
 		this.serverSideConnection = serverSideConnection;
 		this.onSend = onSend;
+		this.isOnline = true;
 	}
+	public void setOnline(boolean isOnline) {
+		System.out.println("SetOnline " + isOnline);
+		this.isOnline = isOnline;
+	}
+	
 	@Override
 	protected void create(String host, int port, String name) throws Exception {
 		
@@ -24,6 +31,11 @@ public class ClientMock extends DesktopClient {
 	@Override
 	public void connect() {
 		
+	}
+	@Override
+	public void onText(String text) {
+		if(isOnline)
+			super.onText(text);
 	}
 	@Override
 	public void write(String s) {

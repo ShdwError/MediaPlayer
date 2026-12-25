@@ -6,7 +6,7 @@ import java.nio.file.Path;
 import org.mediaplayer.core.Generics.GenericFileLogic;
 import org.mediaplayer.server.ServerFileLogic;
 
-import Tools.Core.Files.GenericFileTree;
+import Tools.Core.Files.Generics.GenericFileTree;
 
 public class ServerFileLogicMock extends ServerFileLogic {
 

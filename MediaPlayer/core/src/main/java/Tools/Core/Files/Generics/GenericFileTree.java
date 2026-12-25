@@ -1,4 +1,4 @@
-package Tools.Core.Files;
+package Tools.Core.Files.Generics;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -12,7 +12,7 @@ public abstract class GenericFileTree {
     public abstract Path getNextFreeFileName(Path relativePath);
     public abstract void createFolder(Path relativePath) throws IOException;
     public abstract GenericFileManager get(Path relativePath);
-    public abstract GenericFileManager getOrCreate(Path relativePath);
+    public abstract GenericFileManager getOrCreate(Path relativePath) throws IOException;
     public abstract List<GenericFileManager> getAll(Path relativePath) throws IOException;
     public abstract Map<Path, GenericFileManager> get();
     public abstract Path getPath();

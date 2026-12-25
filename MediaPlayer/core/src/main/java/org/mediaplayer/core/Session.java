@@ -1,6 +1,7 @@
 package org.mediaplayer.core;
 
 import java.nio.file.Path;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -13,10 +14,10 @@ import Tools.Core.Files.Data.DataType;
 import Tools.Core.Files.Data.DataTypes.*;
 
 public class Session extends Playlist {
-	public DataInt pos;
-	public DataBoolean loop;
-	public DataDate created;
-	public DataDate lastOpened;
+	private DataInt pos;
+	private DataBoolean loop;
+	private DataDate created;
+	private DataDate lastOpened;
 	public Session(Path path, String id) {
 		super(path, id);
 		this.pos = new DataInt();
@@ -48,7 +49,7 @@ public class Session extends Playlist {
 			if(loop.get()) pos.set(0);
 			else return null;
 		}
-		return get(pos.get());
+		return getCurrent();
 	}
 	public DataPlaylistEntry moveTo(int i) {
 		if(i < 0 || i >= size()) return null;
@@ -66,6 +67,33 @@ public class Session extends Playlist {
 		pos.add(-1);
 		return get(pos.get());
 	}
+	public int getPos() {
+		return pos.get();
+	}
+	public DataInt getPosData() {
+		return pos;
+	}
+	
+	public void setLoop(boolean loop) {
+		this.loop.set(loop);
+	}
+	public boolean doesLoop() {
+		return this.loop.get();
+	}
+	public DataBoolean getLoopData() {
+		return this.loop;
+	}
+	
+	public DataDate getCreatedData() {
+		return this.created;
+	}
+	
+	public void setLastOpened(LocalDateTime dateTime) {
+		this.lastOpened.set(dateTime);
+	}
+	public DataDate getLastOpenedData() {
+		return this.lastOpened;
+	}
 
 	@Override
 	public void createMapping(Map<String, DataType> data) {
@@ -77,9 +105,7 @@ public class Session extends Playlist {
 		data.put("LastOpened", lastOpened);
 	}
 
-	public void shuffle(boolean skipActive) {
-		Random random = new Random();
-		
+	public void shuffle(boolean skipActive, Random random) {
 	    DataPlaylistEntry currentEntry = getCurrent();
 		
 		int length = size();

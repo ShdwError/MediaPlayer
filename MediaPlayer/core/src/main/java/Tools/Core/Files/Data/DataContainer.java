@@ -3,7 +3,7 @@ package Tools.Core.Files.Data;
 import java.util.HashMap;
 import java.util.Map;
 
-import Tools.Core.Files.DataSystem;
+import Tools.Core.Files.DataMultiSystem;
 import Tools.Core.Files.Data.Exceptions.DataTypeException;
 
 public class DataContainer<D extends DataAdapter> {
@@ -20,5 +20,4 @@ public class DataContainer<D extends DataAdapter> {
 	public DataType getData(String s) {
 		return this.data.get(s);
 	}
-
 }

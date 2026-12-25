@@ -15,6 +15,8 @@ import org.mediaplayer.core.connection.dtos.SessionDTO;
 import org.mediaplayer.core.connection.messages.Action;
 import org.mediaplayer.core.connection.messages.actions.*;
 
+import Tools.Core.Files.Data.DataTypes.DataString;
+
 public class ActionManager {
 	private GenericFileLogic fileLogic;
 	private boolean isAutorative;
@@ -22,7 +24,7 @@ public class ActionManager {
 		this.fileLogic = fileLogic;
 		this.isAutorative = isAutorative;
 	}
-	public ActionResult runAction(Action actionData, Set<String> sessionsToSync) {
+	public ActionResult runAction(Action actionData, Set<String> playlistsToSync, Set<String> sessionsToSync) {
 		try {
 			System.out.println(actionData.getType());
 			switch(actionData.getType()) {
@@ -30,7 +32,6 @@ public class ActionManager {
 					PlaylistAction action = (PlaylistAction) actionData.get();
 					PlaylistDTO playlist = action.get();
 					Playlist created = fileLogic.createPlaylist(playlist.getPath(), playlist.getId(), playlist.getPlaylist(), playlist.getSubplaylists());
-					System.out.println("created: " + created.get());
 					return actionApplied(created != null);
 				}
 				case "createSession": {
@@ -63,9 +64,21 @@ public class ActionManager {
 					DeleteItemAction action = (DeleteItemAction) actionData.get();
 					return actionApplied(fileLogic.deleteSession(action.getId()));
 				}
-				case "addSoundtrackTo": {
+				case "addSoundtrackToPlaylist": {
 					AddSoundtrackToAction action = (AddSoundtrackToAction) actionData.get();
-					return actionApplied(fileLogic.addSoundtrackTo(action.getDpe(), action.getPlaylistId()));
+					Playlist playlist = fileLogic.getPlaylist(action.getPlaylistId());
+					if(isAutorative && playlist != null && !playlist.get().equals(action.getPlaylist())) {
+						playlistsToSync.add(playlist.id);
+					}
+					return actionApplied(fileLogic.addSoundtrackToPlaylist(action.getDpe(), action.getPlaylistId()));
+				}
+				case "addSoundtrackToSession": {
+					AddSoundtrackToAction action = (AddSoundtrackToAction) actionData.get();
+					Session session = fileLogic.getSession(action.getPlaylistId());
+					if(isAutorative && session != null && !session.get().equals(action.getPlaylist())) {
+						sessionsToSync.add(session.id);
+					}
+					return actionApplied(fileLogic.addSoundtrackToSession(action.getDpe(), action.getPlaylistId()));
 				}
 				case "removeSoundtrackFrom": {
 					RemoveSoundtrackFromAction action = (RemoveSoundtrackFromAction) actionData.get();
@@ -76,20 +89,24 @@ public class ActionManager {
 					return actionApplied(fileLogic.linkEntryTo(action.getPlaylistId(), action.getEntryId(), action.getLinkToId()));
 				}
 				case "addSubplaylist": {
-					ModifySubplaylistAction action = (ModifySubplaylistAction) actionData.get();
+					AddSubplaylistToAction action = (AddSubplaylistToAction) actionData.get();
+					Playlist playlist = fileLogic.getPlaylist(action.getPlaylistId());
+					if(isAutorative && playlist != null && !playlist.getSubPlaylists().equals(action.getSubplaylists())) {
+						playlistsToSync.add(playlist.id);
+					}
 					return actionApplied(fileLogic.addSubplaylist(action.getPlaylistId(), action.getSubplaylistId()));
 				}
 				case "removeSubplaylist": {
-					ModifySubplaylistAction action = (ModifySubplaylistAction) actionData.get();
+					RemoveSubplaylistFromAction action = (RemoveSubplaylistFromAction) actionData.get();
 					return actionApplied(fileLogic.removeSubplaylist(action.getPlaylistId(), action.getSubplaylistId()));
 				}
 				case "setSession": {
 					SessionAction action = (SessionAction) actionData.get();
 					SessionDTO sessionDTO = action.get();
-					Session session = fileLogic.sessions.get(sessionDTO.getId());
+					Session session = fileLogic.getSession(sessionDTO.getId());
 					if(session == null) return ActionResult.REJECTED;
-					if(isAutorative && !isSamePlaylist(session.get(), sessionDTO.getPlaylist())) {
-						sessionsToSync.add(sessionDTO.getId()); 
+					if(isAutorative && !isEqualPlaylist(session.get(), sessionDTO.getPlaylist())) {
+						sessionsToSync.add(session.id); 
 						return ActionResult.REJECTED;
 					}
 					session.set(sessionDTO.getPlaylist());
@@ -101,7 +118,7 @@ public class ActionManager {
 				}
 				case "playEntry": {
 					PlayEntryAction action = (PlayEntryAction) actionData.get();
-					Session session = fileLogic.sessions.get(action.getSessionId());
+					Session session = fileLogic.getSession(action.getSessionId());
 					if(session == null) return ActionResult.REJECTED;
 					session.moveTo(action.getEntryId());
 					return ActionResult.APPLIED_NOT_PERSISTED;
@@ -114,7 +131,7 @@ public class ActionManager {
 		}
 		return ActionResult.REJECTED;
 	}
-	private boolean isSamePlaylist(List<DataPlaylistEntry> playlist, List<DataPlaylistEntry> other) {
+	private boolean isEqualPlaylist(List<DataPlaylistEntry> playlist, List<DataPlaylistEntry> other) {
 		if(playlist.size() != other.size())
 			return false;
 		Map<String, DataPlaylistEntry> idMap = new HashMap<>();

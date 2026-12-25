@@ -21,7 +21,7 @@ public abstract class GenericAudio implements AudioController {
 	public void playSession(Session session) {
 		if(session == null)
 			return;
-		session.lastOpened.set(LocalDateTime.now());
+		session.setLastOpened(LocalDateTime.now());
 
 		currentSession = session;
 		fileLogic.onPlaySession(session);
@@ -30,7 +30,7 @@ public abstract class GenericAudio implements AudioController {
 			closePlayer();
 			return;
 		}
-		TrackEntry entry = fileLogic.soundtracks.get(dpe.id.get());
+		TrackEntry entry = fileLogic.getSoundtrack(dpe.id.get());
 		if(entry != null) {
 			playAndSetNext(entry);
 			onPlayTrack(entry);
@@ -43,7 +43,7 @@ public abstract class GenericAudio implements AudioController {
 	public void playNextTrack() {
 		if(!hasPlayer() || currentSession == null) return;
 
-		currentSession.lastOpened.set(LocalDateTime.now());
+		currentSession.setLastOpened(LocalDateTime.now());
 
 		// TODO: Loop Amount
 		DataPlaylistEntry dpe = currentSession.getNext();
@@ -55,7 +55,7 @@ public abstract class GenericAudio implements AudioController {
 			return;
 		}
 
-		TrackEntry entry = fileLogic.soundtracks.get(dpe.id.get());
+		TrackEntry entry = fileLogic.getSoundtrack(dpe.id.get());
 		if(entry != null) {
 			playEntry(entry);
 		}
@@ -66,7 +66,7 @@ public abstract class GenericAudio implements AudioController {
 	}
 
 	public void moveToSessionPos(int pos) {
-		currentSession.lastOpened.set(LocalDateTime.now());
+		currentSession.setLastOpened(LocalDateTime.now());
 
 		if(!hasPlayer() || currentSession == null) return;
 
@@ -76,7 +76,7 @@ public abstract class GenericAudio implements AudioController {
 			return;
 		}
 
-		TrackEntry entry = fileLogic.soundtracks.get(dpe.id.get());
+		TrackEntry entry = fileLogic.getSoundtrack(dpe.id.get());
 		if(entry != null) {
 			playEntry(entry);
 		}
@@ -86,7 +86,7 @@ public abstract class GenericAudio implements AudioController {
 		}
 	}
 	public void playPreviousTrack() {
-		currentSession.lastOpened.set(LocalDateTime.now());
+		currentSession.setLastOpened(LocalDateTime.now());
 
 		if(!hasPlayer()) return;
 		// TODO: Loop Amount
@@ -97,7 +97,7 @@ public abstract class GenericAudio implements AudioController {
 			return;
 		}
 
-		TrackEntry entry = fileLogic.soundtracks.get(dpe.id.get());
+		TrackEntry entry = fileLogic.getSoundtrack(dpe.id.get());
 		if(entry != null) {
 			playEntry(entry);
 		}
@@ -115,7 +115,7 @@ public abstract class GenericAudio implements AudioController {
 		boolean wasPaused = isPaused();
 		Session newSession = null;
 		if(currentSession != null)
-			newSession = fileLogic.sessions.get(currentSession.id);
+			newSession = fileLogic.getSession(currentSession.id);
 		playSession(newSession);
 		if(wasPaused)
 			pause();
