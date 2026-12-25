@@ -34,7 +34,7 @@ public class PlaylistAdapter extends RecyclerView.Adapter<PlaylistAdapter.ViewHo
     private OnEntryOptions onEntryOptions;
 
     public PlaylistAdapter(Playlist playlist, AndroidFileLogic fileLogic, AndroidAudio audio,
-                           OnEntryClick listener) {
+                           OnEntryClick listener, OnEntryOptions onEntryOptions) {
         this.playlist = playlist;
         this.fileLogic = fileLogic;
         this.audio = audio;
@@ -42,6 +42,7 @@ public class PlaylistAdapter extends RecyclerView.Adapter<PlaylistAdapter.ViewHo
         this.currentlyRunning = -1;
 
         this.listener = listener;
+        this.onEntryOptions = onEntryOptions;
     }
 
     @NonNull

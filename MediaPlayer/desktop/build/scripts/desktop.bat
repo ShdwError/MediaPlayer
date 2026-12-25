@@ -70,7 +70,7 @@ goto fail
 :execute
 @rem Setup the command line
 
-set MODULE_PATH=%APP_HOME%\lib\desktop.jar;%APP_HOME%\lib\core.jar;%APP_HOME%\lib\javafx-controls-21-win.jar;%APP_HOME%\lib\javafx-media-21-win.jar;%APP_HOME%\lib\javafx-graphics-21-win.jar;%APP_HOME%\lib\javafx-base-21-win.jar
+set MODULE_PATH=%APP_HOME%\lib\desktop.jar;%APP_HOME%\lib\core.jar;%APP_HOME%\lib\jetty-websocket-jetty-client-12.0.22.jar;%APP_HOME%\lib\jetty-websocket-core-client-12.0.22.jar;%APP_HOME%\lib\jetty-client-12.0.22.jar;%APP_HOME%\lib\javafx-controls-21-win.jar;%APP_HOME%\lib\javafx-media-21-win.jar;%APP_HOME%\lib\jetty-alpn-client-12.0.22.jar;%APP_HOME%\lib\jetty-websocket-jetty-common-12.0.22.jar;%APP_HOME%\lib\jetty-websocket-core-common-12.0.22.jar;%APP_HOME%\lib\jetty-http-12.0.22.jar;%APP_HOME%\lib\jetty-io-12.0.22.jar;%APP_HOME%\lib\jetty-util-12.0.22.jar;%APP_HOME%\lib\slf4j-api-2.0.17.jar;%APP_HOME%\lib\jetty-websocket-jetty-api-12.0.22.jar;%APP_HOME%\lib\javafx-graphics-21-win.jar;%APP_HOME%\lib\javafx-base-21-win.jar
 
 @rem Execute desktop
 "%JAVA_EXE%" %DEFAULT_JVM_OPTS% %JAVA_OPTS% %DESKTOP_OPTS%  --module-path "%MODULE_PATH%" --module org.mediaplayer.desktop/org.mediaplayer.desktop.Start %*
