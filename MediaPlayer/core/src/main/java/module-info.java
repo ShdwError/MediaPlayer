@@ -1,6 +1,5 @@
 module org.mediaplayer.core {
     exports org.mediaplayer.core;
-    exports org.mediaplayer.core.Data; 
     exports org.mediaplayer.core.Generics;
     exports org.mediaplayer.core.connection;
     exports org.mediaplayer.core.connection.dtos;

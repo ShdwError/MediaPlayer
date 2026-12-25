@@ -91,83 +91,8 @@ public abstract class GenericFileLogic {
 			sessions.onItemLoaded((session) -> {
 				session.reorganize();
 			});
-<<<<<<< HEAD
 			sessions.deleteOnNoItem();
 			sessions.read();
-=======
-	
-			for(DataString id: toRemove)
-				sData.sessions.remove(id);
-		}
-	}
-	//Read Functions
-	public TrackEntry readEntry(TrackEntry entry, GenericFileManager fm)  {
-		synchronized(dataLock) {
-			if(fm != null) {
-				DataSystem<TrackEntry> ds = new DataSystem<>(fm, () -> entry);
-	            try {
-	                ds.read();
-	            } catch (IOException | DataTypeException e) {
-	                throw new RuntimeException(e);
-	            }
-				ds.createNewDataContainer("");
-	
-	            if(!entry.length.created) {
-					audio.setMediaLength(entry);
-				}
-			}
-			else {
-				entry.length = new DataInt();
-				audio.setMediaLength(entry);
-			}
-			return entry;
-		}
-	}
-
-	public Playlist readPlaylist(GenericFileManager fm, Path path, String id) {
-		synchronized(dataLock) {
-			if(fm != null) {
-				DataSystem<Playlist> ds = new DataSystem<>(fm, () -> new Playlist(path, id));
-				try {
-					ds.read();
-				} catch (IOException | DataTypeException e) {
-					e.printStackTrace();
-				}
-				Playlist playlist = ds.getOrCreate();
-				if(playlist != null) {
-					for(int i = 0; i < playlist.size(); i++) {
-						TrackEntry entry = soundtracks.get(playlist.getId(i));
-						if(entry != null) entry.inPlaylists.add(id);
-					}
-					playlist.createUniqueSet();
-					playlist.reorganize();
-					playlists.put(id, playlist);
-				}
-				return playlist;
-			}
-			return null;
-		}
-	}
-	public Session readSession(GenericFileManager fm, Path path, String id)  {
-		synchronized(dataLock) {
-			if(fm != null) {
-				if(sessions.containsKey(id)) return sessions.get(id);
-				DataSystem<Session> ds = new DataSystem<>(fm, () -> new Session(path, id));
-				try {
-					ds.read();
-				} catch (IOException | DataTypeException e) {
-					e.printStackTrace();
-				}
-				Session session = ds.getOrCreate();
-				if(session != null) {
-					session.createUniqueSet();
-					session.reorganize();
-					sessions.put(id, session);
-				}
-				return session;
-			}
-			return null;
->>>>>>> refs/remotes/origin/Version_0.1
 		}
 	}
 	//Create Functions
