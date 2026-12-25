@@ -1,10 +1,12 @@
 package org.mediaplayer.android.ui;
 
 import android.annotation.SuppressLint;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -15,6 +17,7 @@ import org.mediaplayer.android.AndroidFileLogic;
 import org.mediaplayer.android.R;
 import org.mediaplayer.core.DataTypes.DataPlaylistEntry;
 import org.mediaplayer.core.Playlist;
+import org.mediaplayer.core.Session;
 import org.mediaplayer.core.TrackEntry;
 
 import java.io.IOException;
@@ -28,6 +31,7 @@ public class PlaylistAdapter extends RecyclerView.Adapter<PlaylistAdapter.ViewHo
     private int currentlyRunning;
 
     private OnEntryClick listener;
+    private OnEntryOptions onEntryOptions;
 
     public PlaylistAdapter(Playlist playlist, AndroidFileLogic fileLogic, AndroidAudio audio,
                            OnEntryClick listener) {
@@ -85,13 +89,17 @@ public class PlaylistAdapter extends RecyclerView.Adapter<PlaylistAdapter.ViewHo
         });
 
         holder.menu.setOnClickListener(v -> {
-            // TODO PopupMenu
+            onEntryOptions.showEntryOptions(dpe);
         });
     }
 
     @Override
     public int getItemCount() {
         return playlist.size();
+    }
+
+    public Playlist getPlaylist() {
+        return playlist;
     }
 
     public void onSoundtrackEnd(TrackEntry entry) {
@@ -109,6 +117,19 @@ public class PlaylistAdapter extends RecyclerView.Adapter<PlaylistAdapter.ViewHo
 
         int from = item.getBindingAdapterPosition();
         int to = target.getBindingAdapterPosition();
+        if(from == to) return;
+
+        Session session = fileLogic.sessions.get(playlist.id);
+        if(session != null) {
+            if(session.pos.get() == from) {
+                session.pos.set(to);
+                currentlyRunning = to;
+            }
+            else if(session.pos.get() == to) {
+                session.pos.set(from);
+                currentlyRunning = from;
+            }
+        }
 
         item.number.setText("" + to);
         target.number.setText("" + from);
@@ -127,7 +148,7 @@ public class PlaylistAdapter extends RecyclerView.Adapter<PlaylistAdapter.ViewHo
     public class ViewHolder extends RecyclerView.ViewHolder {
         TextView number, name, length;
         ImageView play;
-        TextView menu;
+        LinearLayout menu;
 
         public ViewHolder(View view) {
             super(view);

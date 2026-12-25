@@ -3,22 +3,15 @@ package org.mediaplayer.core.Generics;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 
-import org.mediaplayer.core.Data.PlaylistsData;
-import org.mediaplayer.core.Data.SessionsData;
-import org.mediaplayer.core.Data.SoundtracksData;
 import org.mediaplayer.core.Interfaces.AudioController;
 
-import Tools.Core.Files.DataMultiSystem;
-import Tools.Core.Files.DataSystem;
 import Tools.Core.Files.DataTree;
 import Tools.Core.Files.Util;
-import Tools.Core.Files.Data.DataTypes.DataInt;
 import Tools.Core.Files.Data.DataTypes.DataString;
 import Tools.Core.Files.Data.Exceptions.DataTypeException;
 import Tools.Core.Files.Generics.GenericFileManager;
@@ -33,11 +26,6 @@ import org.mediaplayer.core.UtilFunctions;
 
 public abstract class GenericFileLogic {
 	
-	//TODO private
-	/**public final Map<String, TrackEntry> soundtracks;
-	public final Map<String, Playlist> playlists;
-	public final Map<String, Session> sessions;**/
-	
 	protected GenericFileTree fTree;
 	protected Path basePath;
 	protected AudioController audio;
@@ -48,21 +36,10 @@ public abstract class GenericFileLogic {
 	
 	private DataString currentSession;
 
-	/**protected DataSystem<SoundtracksData> stDataSystem;
-	protected SoundtracksData stData;
-	protected DataSystem<PlaylistsData> plDataSystem;
-	protected PlaylistsData plData;
-	protected DataSystem<SessionsData> sDataSystem;
-	protected SessionsData sData;**/
-
 	private NaturalOrderComparator naturalOrderComparator;
 	private final Object dataLock;
 	
 	public GenericFileLogic(Path path) throws IOException {
-		/**soundtracks = new HashMap<>();
-		playlists = new HashMap<>();
-		sessions = new HashMap<>();**/
-
 		this.basePath = path;
 		this.currentSession = new DataString();
 
@@ -71,12 +48,6 @@ public abstract class GenericFileLogic {
 	}
 	public void create() throws IOException, DataTypeException {
 		fTree = createFileTree();
-		/**fTree.createFile(Path.of("Soundtracks.txt"));
-		fTree.createFile(Path.of("Playlists.txt"));
-		fTree.createFile(Path.of("Sessions.txt"));
-		fTree.createFolder(Path.of("Soundtracks"));
-		fTree.createFolder(Path.of("Playlists"));
-		fTree.createFolder(Path.of("Sessions"));**/
 
 		loadSoundtracks();
 		loadPlaylists();
@@ -89,23 +60,6 @@ public abstract class GenericFileLogic {
 	//Load Functions
 	public void loadSoundtracks() throws IOException, DataTypeException {
 		synchronized(dataLock) {
-			/**stDataSystem = new DataSystem<>(fTree.get(Path.of("Soundtracks.txt")), SoundtracksData::new);
-			stDataSystem.read();
-			stData = stDataSystem.getOrCreate();
-	
-			correctPathData(stData.soundtracks);
-			stData.soundtracks.forEach((id, data) -> {
-				Path cPath = Path.of(data.get());
-				GenericFileManager infoFM;
-				try {
-					infoFM = fTree.getOrCreate(UtilFunctions.getSoundtrackInfoPath(cPath));
-					TrackEntry entry = readEntry(new TrackEntry(cPath, id.get()), infoFM);
-					soundtracks.put(id.get(), entry);
-				} catch (IOException e) {
-					// TODO Error
-					e.printStackTrace();
-				}
-			});**/
 			soundtracks = new DataTree<>(fTree, "Soundtracks", TrackEntry::new);
 			soundtracks.createIfNotThere();
 			soundtracks.onPathDataRead(this::correctPathData);
@@ -120,16 +74,6 @@ public abstract class GenericFileLogic {
 	}
 	public void loadPlaylists() throws IOException, DataTypeException {
 		synchronized(dataLock) {
-			/**plDataSystem = new DataSystem<>(fTree.get(Path.of("Playlists.txt")), PlaylistsData::new);
-			plDataSystem.read();
-			plData = plDataSystem.getOrCreate();
-	
-			correctPathData(plData.playlists);
-			plData.playlists.forEach((id, data) -> {
-				GenericFileManager fm = fTree.get(Path.of(data.get()));
-				Playlist playlist = readPlaylist(new Playlist(Path.of(data.get()), id.get()), fm);
-				//if(playlist == null) plData.playlists.remove(id);
-			});**/
 			playlists = new DataTree<>(fTree, "Playlists", Playlist::new);
 			playlists.onPathDataRead(this::correctPathData);
 			playlists.onItemLoaded((playlist) ->  {
@@ -141,22 +85,6 @@ public abstract class GenericFileLogic {
 	}
 	public void loadSessions() throws IOException, DataTypeException {
 		synchronized(dataLock) {
-			/**sDataSystem = new DataSystem<>(fTree.get(Path.of("Sessions.txt")), SessionsData::new);
-			sDataSystem.read();
-			sData = sDataSystem.getOrCreate();
-	
-			List<DataString> toRemove = new ArrayList<>();
-	
-			correctPathData(sData.sessions);
-			sData.sessions.forEach((id, data) -> {
-				GenericFileManager fm = fTree.get(Path.of(data.get()));
-				Session session = readSession(new Session(Path.of(data.get()), id.get()), fm);
-				if(session == null) toRemove.add(id);
-			});
-	
-			for(DataString id: toRemove)
-				sData.sessions.remove(id);**/
-			
 			sessions = new DataTree<>(fTree, "Sessions", Session::new);
 			sessions.addData("Current", currentSession);
 			sessions.onPathDataRead(this::correctPathData);
@@ -167,68 +95,6 @@ public abstract class GenericFileLogic {
 			sessions.read();
 		}
 	}
-	//Read Functions
-	/**
-	public TrackEntry readEntry(TrackEntry entry, GenericFileManager fm)  {
-		synchronized(dataLock) {
-			if(fm != null) {
-				DataSystem<TrackEntry> ds = new DataSystem<>(fm, () -> entry);
-	            try {
-	                ds.read();
-	            } catch (IOException | DataTypeException e) {
-	                throw new RuntimeException(e);
-	            }
-				ds.getOrCreate();
-	
-	            if(!entry.length.created) {
-					audio.setMediaLength(entry);
-				}
-			}
-			else {
-				audio.setMediaLength(entry);
-			}
-			return entry;
-		}
-	}
-
-	public Playlist readPlaylist(Playlist playlist, GenericFileManager fm) {
-		synchronized(dataLock) {
-			if(fm == null || playlist == null) return null;
-			
-			DataSystem<Playlist> ds = new DataSystem<>(fm, () -> playlist);
-			try {
-				ds.read();
-			} catch (IOException | DataTypeException e) {
-				e.printStackTrace();
-			}
-			ds.getOrCreate();
-			for(int i = 0; i < playlist.size(); i++) {
-				TrackEntry entry = soundtracks.get(playlist.getId(i));
-				if(entry != null) entry.inPlaylists.add(playlist.id);
-			}
-			playlist.reorganize();
-			playlists.put(playlist.id, playlist);
-			return playlist;
-		}
-	}
-	public Session readSession(Session session, GenericFileManager fm)  {
-		synchronized(dataLock) {
-			if(fm == null || session == null) return null;
-			
-			String id = session.id;
-			if(sessions.containsKey(id)) return sessions.get(id);
-			DataSystem<Session> ds = new DataSystem<>(fm, () -> session);
-			try {
-				ds.read();
-			} catch (IOException | DataTypeException e) {
-				e.printStackTrace();
-			}
-			session.reorganize();
-			sessions.put(id, session);
-			return session;
-		}
-	}
-	**/
 	//Create Functions
 	public Playlist createPlaylist(Path path, List<String> ids, List<String> subIds) throws IOException {
 		String id = UUID.randomUUID().toString();
@@ -297,15 +163,7 @@ public abstract class GenericFileLogic {
 			
 			Path path = playlist.path;
 			String id = playlist.id;
-			/**plData.playlists.put(new DataString(id), new DataString(path.toString()));
 			
-			GenericFileManager fm = fTree.getOrCreate(path);
-			DataSystem<Playlist> ds = new DataSystem<>(fm, () -> playlist);
-			ds.addDataContainer(playlist);
-			
-			ds.save();
-			plData.dataSystem.save();
-			playlists.put(id, playlist);**/
 			playlists.addEntry(id, path, playlist);
 			
 			return playlist;
@@ -315,15 +173,7 @@ public abstract class GenericFileLogic {
 		synchronized(dataLock) {
 			String id = session.id;
 			Path path = session.path;
-			/**sData.sessions.put(new DataString(id), new DataString(path.toString()));
 			
-			GenericFileManager fm = fTree.getOrCreate(path);
-			DataSystem<Session> ds = new DataSystem<>(fm, () -> session);
-			ds.addDataContainer(session);
-			
-			ds.save();
-			sData.dataSystem.save();
-			sessions.put(id, session);**/
 			sessions.addEntry(id, path, session);
 			
 			return session;
@@ -346,13 +196,7 @@ public abstract class GenericFileLogic {
 				}
 				Path oldPath = entry.path;
 				newPath = fTree.getNextFreeFileName(newPath);
-		
-				/**stData.soundtracks.put(new DataString(entry.id), new DataString(newPath.toString()));
 				
-				fTree.rename(oldPath, newPath);
-				GenericFileManager newTrackManager = fTree.rename(UtilFunctions.getSoundtrackInfoPath(oldPath), UtilFunctions.getSoundtrackInfoPath(newPath));
-				entry.dataSystem.changeFileManager(newTrackManager);
-				stDataSystem.save();**/
 				if(!soundtracks.renameEntry(entry, entry.id, oldPath, newPath))
 					return false;
 				
@@ -380,10 +224,6 @@ public abstract class GenericFileLogic {
 				Path oldPath = playlist.path;
 				newPath = fTree.getNextFreeFileName(newPath);
 	
-				/**playlist.dataSystem.changeFileManager(fTree.rename(oldPath, newPath));
-				
-				plData.playlists.put(new DataString(playlist.id), new DataString(newPath.toString()));
-				plDataSystem.save();**/
 				if(!playlists.renameEntry(playlist, playlist.id, oldPath, newPath))
 					return false;
 				
@@ -406,12 +246,7 @@ public abstract class GenericFileLogic {
 			try {
 				Path oldPath = session.path;
 				newPath = fTree.getNextFreeFileName(newPath);
-	
-				/**session.dataSystem.changeFileManager(fTree.rename(oldPath, newPath));
 				
-				sData.sessions.put(new DataString(session.id), new DataString(newPath.toString()));
-				
-				sDataSystem.save();**/
 				if(!sessions.renameEntry(session, session.id, oldPath, newPath))
 					return false;
 				
@@ -442,11 +277,6 @@ public abstract class GenericFileLogic {
 					System.gc();
 				} 
 				
-				/**fTree.remove(entry.path);
-				fTree.remove(UtilFunctions.getSoundtrackInfoPath(entry.path));
-				stData.soundtracks.remove(new DataString(entry.id));
-				soundtracks.remove(entry.id);
-				stDataSystem.save();**/
 				soundtracks.deleteEntry(entry.id, entry.path);
 				return true;
 			} catch (IOException e) {
@@ -461,10 +291,6 @@ public abstract class GenericFileLogic {
 	public boolean deletePlaylist(Playlist playlist) {
 		synchronized(dataLock) {
 			try {
-				/**fTree.remove(playlist.path);
-				plData.playlists.remove(new DataString(playlist.id));
-				playlists.remove(playlist.id);
-				plDataSystem.save();**/
 				playlists.deleteEntry(playlist.id, playlist.path);
 				
 				removeFromInPlaylists(playlist);
@@ -484,10 +310,6 @@ public abstract class GenericFileLogic {
 				if(audio.getCurrentSession() == session) {
 					audio.stopSession();
 				}
-				/**fTree.remove(session.path);
-				sData.sessions.remove(new DataString(session.id));
-				sessions.remove(session.id);
-				sDataSystem.save();**/
 				sessions.deleteEntry(session.id, session.path);
 				return true;
 			} catch (IOException e) {
@@ -646,33 +468,6 @@ public abstract class GenericFileLogic {
 	}
 	public void save() throws IOException {
 		synchronized(dataLock) {
-			/**soundtracks.forEach((id,entry) -> {
-				try {
-					if(entry.dataSystem != null)
-						entry.dataSystem.save();
-				} catch (IOException e) {
-					e.printStackTrace();
-				}
-			});
-			playlists.forEach((id,playlist) -> {
-				try {
-					if(playlist.dataSystem != null)
-						playlist.dataSystem.save();
-				} catch (IOException e) {
-					e.printStackTrace();
-				}
-			});
-			sessions.forEach((id,session) -> {
-				try {
-					if(session.dataSystem != null)
-						session.dataSystem.save();
-				} catch (IOException e) {
-					e.printStackTrace();
-				}
-			});
-			stDataSystem.save();
-			plDataSystem.save();
-			sDataSystem.save();**/
 			soundtracks.save();
 			playlists.save();
 			sessions.save();

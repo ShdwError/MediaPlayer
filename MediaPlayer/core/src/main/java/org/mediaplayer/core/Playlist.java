@@ -164,6 +164,11 @@ public class Playlist extends DataAdapter {
 		uniquePlaylistSet.remove(id);
 		return subplaylists.remove(new DataString(id));
 	}
+
+	public boolean contains(String id) {
+		return uniqueEntrySet.contains(id);
+	}
+
 	public int size() {
 		return playlist.size();
 	}
